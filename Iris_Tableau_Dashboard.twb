@@ -1,0 +1,245 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook source-build='2023.3.0' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences>
+    <color-palette name='Iris Species' type='regular'>
+      <color>#4C72B0</color>
+      <color>#DD8452</color>
+      <color>#55A868</color>
+    </color-palette>
+  </preferences>
+  <datasources>
+    <datasource caption='Iris Cleaned' inline='true' name='iris_cleaned' version='18.1'>
+      <connection class='textscan' filename='C:/Users/asus/.gemini/antigravity/scratch/iris_analytics_project/iris_cleaned.csv' name='textscan'>
+        <relation name='iris_cleaned.csv' table='[iris_cleaned#csv]' type='table'/>
+        <metadata-records>
+          <metadata-record class='column'>
+            <remote-name>SepalLengthCm</remote-name>
+            <remote-type>5</remote-type>
+            <parent-name>[iris_cleaned#csv]</parent-name>
+            <remote-alias>SepalLengthCm</remote-alias>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <attributes><attribute datatype='string' name='DebugRemoteType'>&quot;R_REAL&quot;</attribute></attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>SepalWidthCm</remote-name>
+            <remote-type>5</remote-type>
+            <parent-name>[iris_cleaned#csv]</parent-name>
+            <remote-alias>SepalWidthCm</remote-alias>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>PetalLengthCm</remote-name>
+            <remote-type>5</remote-type>
+            <parent-name>[iris_cleaned#csv]</parent-name>
+            <remote-alias>PetalLengthCm</remote-alias>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>PetalWidthCm</remote-name>
+            <remote-type>5</remote-type>
+            <parent-name>[iris_cleaned#csv]</parent-name>
+            <remote-alias>PetalWidthCm</remote-alias>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>Species</remote-name>
+            <remote-type>129</remote-type>
+            <parent-name>[iris_cleaned#csv]</parent-name>
+            <remote-alias>Species</remote-alias>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <column datatype='real'    name='[SepalLengthCm]' role='measure'   type='quantitative'/>
+      <column datatype='real'    name='[SepalWidthCm]'  role='measure'   type='quantitative'/>
+      <column datatype='real'    name='[PetalLengthCm]' role='measure'   type='quantitative'/>
+      <column datatype='real'    name='[PetalWidthCm]'  role='measure'   type='quantitative'/>
+      <column datatype='string'  name='[Species]'       role='dimension' type='nominal'/>
+      <!-- Calculated Field: Petal Area -->
+      <column caption='Petal Area (cm2)' datatype='real' formula='[PetalLengthCm]*[PetalWidthCm]'
+              name='[Calculation_PetalArea]' role='measure' type='quantitative'/>
+      <!-- Calculated Field: Sepal Area -->
+      <column caption='Sepal Area (cm2)' datatype='real' formula='[SepalLengthCm]*[SepalWidthCm]'
+              name='[Calculation_SepalArea]' role='measure' type='quantitative'/>
+      <!-- Calculated Field: Petal Size Category -->
+      <column caption='Petal Size Category' datatype='string'
+              formula='IF [PetalLengthCm] &lt; 2.0 THEN &quot;Small&quot; ELSEIF [PetalLengthCm] &lt; 4.5 THEN &quot;Medium&quot; ELSE &quot;Large&quot; END'
+              name='[Calculation_PetalSize]' role='dimension' type='nominal'/>
+    </datasource>
+  </datasources>
+
+  <worksheets>
+    <!-- SHEET 1: Species Count Bar Chart -->
+    <worksheet name='Species Count'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Iris Cleaned' name='iris_cleaned'/>
+          </datasources>
+          <filter class='categorical' column='[iris_cleaned].[Species]'>
+            <groupfilter function='union' user:ui-domain='relevant' user:ui-enumeration='visible' user:ui-marker='enumerate'>
+              <groupfilter function='member' level='[Species]' member='Iris-setosa'/>
+              <groupfilter function='member' level='[Species]' member='Iris-versicolor'/>
+              <groupfilter function='member' level='[Species]' member='Iris-virginica'/>
+            </groupfilter>
+          </filter>
+          <rows>[iris_cleaned].[Species]</rows>
+          <cols>SUM([iris_cleaned].[Number of Records])</cols>
+        </view>
+        <style>
+          <style-rule element='mark'>
+            <encoding attr='color' field='[iris_cleaned].[Species]' palette='Iris Species' type='palette'/>
+          </style-rule>
+        </style>
+        <panes>
+          <pane>
+            <mark class='Bar'/>
+            <encodings>
+              <color column='[iris_cleaned].[Species]'/>
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[iris_cleaned].[Species]</rows>
+        <cols>SUM([iris_cleaned].[Number of Records])</cols>
+      </table>
+    </worksheet>
+
+    <!-- SHEET 2: Petal Length vs Width Scatter -->
+    <worksheet name='Petal Scatter'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Iris Cleaned' name='iris_cleaned'/>
+          </datasources>
+          <rows>SUM([iris_cleaned].[PetalWidthCm])</rows>
+          <cols>SUM([iris_cleaned].[PetalLengthCm])</cols>
+        </view>
+        <style>
+          <style-rule element='mark'>
+            <encoding attr='color' field='[iris_cleaned].[Species]' palette='Iris Species' type='palette'/>
+          </style-rule>
+        </style>
+        <panes>
+          <pane>
+            <mark class='Circle'/>
+            <encodings>
+              <color column='[iris_cleaned].[Species]'/>
+              <size column='[iris_cleaned].[Calculation_PetalArea]'/>
+            </encodings>
+          </pane>
+        </panes>
+        <rows>SUM([iris_cleaned].[PetalWidthCm])</rows>
+        <cols>SUM([iris_cleaned].[PetalLengthCm])</cols>
+      </table>
+    </worksheet>
+
+    <!-- SHEET 3: Average Measurements by Species -->
+    <worksheet name='Avg Measurements'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Iris Cleaned' name='iris_cleaned'/>
+          </datasources>
+          <rows>AVG([iris_cleaned].[SepalLengthCm]) AVG([iris_cleaned].[SepalWidthCm]) AVG([iris_cleaned].[PetalLengthCm]) AVG([iris_cleaned].[PetalWidthCm])</rows>
+          <cols>[iris_cleaned].[Species]</cols>
+        </view>
+        <panes>
+          <pane>
+            <mark class='Bar'/>
+            <encodings>
+              <color column='[iris_cleaned].[Species]'/>
+            </encodings>
+          </pane>
+        </panes>
+        <rows>AVG([iris_cleaned].[SepalLengthCm])</rows>
+        <cols>[iris_cleaned].[Species]</cols>
+      </table>
+    </worksheet>
+
+    <!-- SHEET 4: Petal Area by Species Box Plot -->
+    <worksheet name='Petal Area BoxPlot'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Iris Cleaned' name='iris_cleaned'/>
+          </datasources>
+          <rows>[iris_cleaned].[Calculation_PetalArea]</rows>
+          <cols>[iris_cleaned].[Species]</cols>
+        </view>
+        <panes>
+          <pane>
+            <mark class='Circle'/>
+            <encodings>
+              <color column='[iris_cleaned].[Species]'/>
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[iris_cleaned].[Calculation_PetalArea]</rows>
+        <cols>[iris_cleaned].[Species]</cols>
+      </table>
+    </worksheet>
+
+    <!-- SHEET 5: Species Pie / Donut via Text Table -->
+    <worksheet name='Species Proportion'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Iris Cleaned' name='iris_cleaned'/>
+          </datasources>
+          <rows>SUM([iris_cleaned].[Number of Records])</rows>
+          <cols>[iris_cleaned].[Species]</cols>
+        </view>
+        <panes>
+          <pane>
+            <mark class='Pie'/>
+            <encodings>
+              <color column='[iris_cleaned].[Species]'/>
+              <angle column='SUM([iris_cleaned].[Number of Records])'/>
+              <label column='[iris_cleaned].[Species]'/>
+            </encodings>
+          </pane>
+        </panes>
+        <rows>SUM([iris_cleaned].[Number of Records])</rows>
+        <cols>[iris_cleaned].[Species]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+
+  <dashboards>
+    <dashboard name='Iris Analytics Dashboard'>
+      <size maxheight='800' maxwidth='1400' minheight='600' minwidth='1000'/>
+      <zones>
+        <zone h='100000' id='1' type='layout-basic' w='100000' x='0' y='0'>
+          <zone h='100000' id='2' type='layout-flow' w='100000' x='0' y='0'>
+            <!-- Title zone -->
+            <zone h='5500' id='3' type='title' w='100000' x='0' y='0'/>
+            <!-- Filter zone -->
+            <zone h='94500' id='4' type='layout-flow' w='100000' x='0' y='5500'>
+              <!-- Top row: KPI + Pie -->
+              <zone h='30000' id='5' type='layout-flow' w='100000' x='0' y='0'>
+                <zone h='30000' id='6' param='Species Count' type='worksheet' w='50000' x='0' y='0'/>
+                <zone h='30000' id='7' param='Species Proportion' type='worksheet' w='50000' x='50000' y='0'/>
+              </zone>
+              <!-- Bottom row: Scatter + Avg -->
+              <zone h='64500' id='8' type='layout-flow' w='100000' x='0' y='30000'>
+                <zone h='64500' id='9' param='Petal Scatter' type='worksheet' w='50000' x='0' y='0'/>
+                <zone h='64500' id='10' param='Avg Measurements' type='worksheet' w='50000' x='50000' y='0'/>
+              </zone>
+            </zone>
+          </zone>
+        </zone>
+      </zones>
+      <devicelayouts>
+        <devicelayout auto-generated='true' name='Phone'>
+          <size maxheight='700' minheight='400' sizing-mode='vscroll'/>
+        </devicelayout>
+      </devicelayouts>
+      <filter class='categorical' column='[iris_cleaned].[Species]' filter-group='1'/>
+    </dashboard>
+  </dashboards>
+</workbook>
